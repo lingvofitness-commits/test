@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Тест: Времена английского</title>
+    <style>
+        * {
+            font-family: system-ui, 'Segoe UI', sans-serif;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(145deg, #f0f7ff 0%, #e9eef5 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .test-container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .quiz-header {
+            background: #1a2c3e;
+            color: white;
+            padding: 24px 32px;
+            text-align: center;
+        }
+        .quiz-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+        .quiz-main {
+            padding: 28px 32px 32px;
+        }
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .sentence {
+            background: #f0f4fa;
+            padding: 15px 20px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            margin: 15px 0;
+            border-left: 5px solid #3b82f6;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f9fafc;
+            padding: 10px 18px;
+            border-radius: 50px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+        }
+        button {
+            background: #1f6392;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .explanation-area {
+            background: #fef7e0;
+            padding: 15px;
+            border-radius: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #e6a017;
+        }
+        .correct-feedback {
+            background: #e0f2e9;
+            border-left-color: #2b8c5e;
+        }
+        .progress-area {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f8fafd;
+            border-radius: 40px;
+        }
+        .result-screen {
+            text-align: center;
+            padding: 20px;
+        }
+        .final-score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="test-container" id="app">
+    <div class="quiz-header">
+        <h1>📚 Тест по английским временам</h1>
+        <p>Present Simple · Present Continuous · Past Simple · Past Continuous</p>
+    </div>
+    <div class="quiz-main" id="quizMain"></div>
+</div>
+
+<script>
+    const questions = [
+        { text: "She usually _____ coffee in the morning.", sentence: "She usually ______ coffee in the morning.", options: ["drink", "drinks", "is drinking", "drank"], correct: "drinks", explanation: "✅ 'usually' → Present Simple, he/she/it + s", tense: "Present Simple" },
+        { text: "Listen! The neighbour _____ the piano.", sentence: "Listen! The neighbour ______ the piano.", options: ["plays", "play", "is playing", "played"], correct: "is playing", explanation: "🎵 'Listen!' → действие сейчас → Present Continuous", tense: "Present Continuous" },
+        { text: "They _____ to the cinema yesterday.", sentence: "They ______ to the cinema yesterday.", options: ["go", "went", "were going", "goes"], correct: "went", explanation: "📅 'yesterday' → Past Simple", tense: "Past Simple" },
+        { text: "At 7 PM yesterday, I _____ dinner.", sentence: "At 7 PM yesterday, I ______ dinner.", options: ["had", "was having", "have", "were having"], correct: "was having", explanation: "⏳ точный момент в прошлом → Past Continuous", tense: "Past Continuous" },
+        { text: "He never _____ his room.", sentence: "He never ______ his room.", options: ["clean", "cleans", "is cleaning", "cleaned"], correct: "cleans", explanation: "🚫 'never' → Present Simple", tense: "Present Simple" },
+        { text: "We _____ for the bus when it started to rain.", sentence: "We ______ for the bus when it started to rain.", options: ["waited", "were waiting", "wait", "are waiting"], correct: "were waiting", explanation: "🌧️ длительное действие, прерванное другим → Past Continuous", tense: "Past Continuous" },
+        { text: "Right now, they _____ a new project.", sentence: "Right now, they ______ a new project.", options: ["discuss", "discussed", "are discussing", "were discussing"], correct: "are discussing", explanation: "⚡ 'Right now' → Present Continuous", tense: "Present Continuous" },
+        { text: "She _____ a beautiful song at the concert last night.", sentence: "She ______ a beautiful song at the concert last night.", options: ["sings", "sang", "was singing", "is singing"], correct: "sang", explanation: "🎤 'last night' → Past Simple", tense: "Past Simple" },
+        { text: "While I _____ TV, my brother called me.", sentence: "While I ______ TV, my brother called me.", options: ["watched", "was watching", "watch", "am watching"], correct: "was watching", explanation: "📺 'While' + длительное действие → Past Continuous", tense: "Past Continuous" },
+        { text: "The train _____ at 6 PM every day.", sentence: "The train ______ at 6 PM every day.", options: ["leave", "leaves", "is leaving", "left"], correct: "leaves", explanation: "🚆 расписание, 'every day' → Present Simple", tense: "Present Simple" }
+    ];
+
+    let currentIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let answerStatus = new Array(questions.length).fill(null);
+    let explanations = new Array(questions.length).fill(null);
+    let quizFinished = false;
+    const quizContainer = document.getElementById('quizMain');
+
+    function render() {
+        if (quizFinished) {
+            let correct = 0;
+            let details = '';
+            for (let i = 0; i < questions.length; i++) {
+                if (answerStatus[i] === 'correct') correct++;
+                details += `<div style="margin-bottom:15px;padding:12px;background:#f8fafc;border-radius:20px;">
+                    <b>${i+1}. ${questions[i].text}</b> ${answerStatus[i] === 'correct' ? '✅' : '❌'}<br>
+                    Ваш ответ: ${userAnswers[i] || '(нет)'}<br>
+                    Правильно: ${questions[i].correct}<br>
+                    <small>${questions[i].explanation}</small>
+                </div>`;
+            }
+            quizContainer.innerHTML = `
+                <div class="result-screen">
+                    <h2>📊 Результат</h2>
+                    <div class="final-score">${correct} / ${questions.length}</div>
+                    <button id="restartBtn">🔄 Пройти заново</button>
+                    <hr>
+                    <div style="text-align:left;max-height:400px;overflow:auto;">${details}</div>
+                </div>
+            `;
+            document.getElementById('restartBtn')?.addEventListener('click', () => { resetQuiz(); });
+            return;
+        }
+
+        const q = questions[currentIndex];
+        let optionsHtml = '';
+        q.options.forEach(opt => {
+            optionsHtml += `
+                <div class="option" data-val="${opt}">
+                    <input type="radio" name="q" value="${opt}"> <span>${opt}</span>
+                </div>
+            `;
+        });
+
+        let explanationBlock = '';
+        if (answerStatus[currentIndex] !== null && explanations[currentIndex]) {
+            explanationBlock = `<div class="explanation-area ${answerStatus[currentIndex] === 'correct' ? 'correct-feedback' : ''}">
+                ${answerStatus[currentIndex] === 'correct' ? '✅ Верно!' : '❌ Ошибка!'}<br>${explanations[currentIndex]}
+                ${answerStatus[currentIndex] !== 'correct' ? `<br><b>Правильный ответ: ${q.correct}</b>` : ''}
+            </div>`;
+        }
+
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        quizContainer.innerHTML = `
+            <div class="progress-area">
+                <span>Вопрос ${currentIndex+1} / ${questions.length}</span>
+                <span>✅ Отвечено: ${answeredCount}</span>
+            </div>
+            <div class="question-text">${q.text}</div>
+            <div class="sentence">${q.sentence}</div>
+            <div class="options-list" id="optionsList">${optionsHtml}</div>
+            <div>
+                <button id="checkBtn">📝 Проверить</button>
+                ${currentIndex+1 < questions.length ? '<button id="nextBtn">➡ Следующий</button>' : '<button id="finishBtn">🏁 Закончить</button>'}
+            </div>
+            ${explanationBlock}
+        `;
+
+        document.querySelectorAll('.option').forEach(div => {
+            div.addEventListener('click', () => { div.querySelector('input').checked = true; });
+        });
+        document.getElementById('checkBtn')?.addEventListener('click', () => checkAnswer());
+        document.getElementById('nextBtn')?.addEventListener('click', () => nextQuestion());
+        document.getElementById('finishBtn')?.addEventListener('click', () => finishQuiz());
+    }
+
+    function checkAnswer() {
+        const selected = document.querySelector('input[name="q"]:checked');
+        if (!selected) { alert('Выберите ответ!'); return; }
+        const answer = selected.value;
+        const q = questions[currentIndex];
+        const isCorrect = (answer === q.correct);
+        userAnswers[currentIndex] = answer;
+        answerStatus[currentIndex] = isCorrect ? 'correct' : 'wrong';
+        explanations[currentIndex] = q.explanation;
+        render();
+    }
+
+    function nextQuestion() {
+        if (userAnswers[currentIndex] === null) { alert('Сначала проверьте ответ!'); return; }
+        if (currentIndex + 1 < questions.length) { currentIndex++; render(); }
+    }
+
+    function finishQuiz() {
+        if (userAnswers[currentIndex] === null) { alert('Ответьте на последний вопрос!'); return; }
+        for (let i = 0; i < questions.length; i++) {
+            if (userAnswers[i] === null) {
+                userAnswers[i] = '(нет ответа)';
+                answerStatus[i] = 'wrong';
+                explanations[i] = questions[i].explanation;
+            }
+        }
+        quizFinished = true;
+        render();
+    }
+
+    function resetQuiz() {
+        currentIndex = 0;
+        userAnswers = new Array(questions.length).fill(null);
+        answerStatus = new Array(questions.length).fill(null);
+        explanations = new Array(questions.length).fill(null);
+        quizFinished = false;
+        render();
+    }
+
+    render();
+</script>
+</body>
+</html>
